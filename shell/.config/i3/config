@@ -1,0 +1,7 @@
+# i3 config file (v4)
+#
+# Please see https://i3wm.org/docs/userguide.html for a complete reference!
+#
+# Modular configuration: files in conf.d/ are loaded in numeric/lexical order.
+
+include conf.d/*.conf

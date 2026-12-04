@@ -1,0 +1,23 @@
+# Input method (fcitx5)
+export GTK_IM_MODULE=fcitx
+export QT_IM_MODULE=fcitx
+export XMODIFIERS=@im=fcitx
+
+# Load Xft.dpi and Xcursor settings from ~/.Xresources when starting the X11 session (ly-dm)
+if [ -f "$HOME/.Xresources" ]; then
+    xrdb -merge "$HOME/.Xresources"
+fi
+
+# Synchronize mouse cursor theme/size across X11 / GTK / Qt / Electron
+export XCURSOR_THEME=Adwaita
+export XCURSOR_SIZE=30
+
+# Synchronize Font/DPI scale for Qt applications (120 DPI = 1.25x)
+export QT_AUTO_SCREEN_SCALE_FACTOR=1
+export QT_FONT_DPI=120
+
+# Initialize GNOME Keyring daemon (pkcs11, secrets, ssh)
+if command -v gnome-keyring-daemon >/dev/null 2>&1; then
+    eval "$(gnome-keyring-daemon --start --components=pkcs11,secrets,ssh)"
+    export SSH_AUTH_SOCK
+fi

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Dunst
+Comment=Lightweight notification daemon
+TryExec=dunst
+Exec=dunst
+Terminal=false
+NoDisplay=true
+OnlyShowIn=i3;

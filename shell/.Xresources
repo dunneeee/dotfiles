@@ -1,0 +1,7 @@
+! Synchronize Font/DPI scale for X11 (120 DPI = 1.25x relative to 96 DPI baseline)
+! Read by: i3/i3bar, Alacritty (winit), Zed, Firefox, Qt, etc.
+Xft.dpi: 120
+
+! Mouse cursor theme (30 is the native 1.25x size in the Adwaita cursor set)
+Xcursor.theme: Adwaita
+Xcursor.size: 30
