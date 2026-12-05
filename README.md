@@ -49,25 +49,39 @@ Bộ cấu hình môi trường làm việc gọn nhẹ trên **Arch / CachyOS (
 
 ## 2. Cài đặt gói bằng `pacman`
 
-> Tất cả gói bên dưới đều có sẵn trong kho chính thức của **Arch / CachyOS** (`extra` / `cachyos-extra-*`).
+> Tất cả gói bên dưới đều có sẵn trong kho chính thức của **Arch / CachyOS** (`extra` / `cachyos-extra-*`). Danh sách đã bao gồm cả các gói nền tảng (`psmisc`, `python`, `pipewire-pulse`, `adwaita-*`, `fcitx5-unikey`, ...) để cài mới hoàn toàn từ đầu không bị thiếu lệnh.
 
-### 2.1. Cốt lõi X11, `i3`, `keyd` & `stow`
-
-```sh
-sudo pacman -S --needed \
-  i3-wm i3status i3lock-color dmenu xorg-xrdb \
-  stow keyd ttf-jetbrains-mono-nerd alacritty
-```
-
-### 2.2. Tiện ích Desktop, Idle Power & Lock
+### 2.1. Nền tảng X11, `i3`, Font/Theme & Công cụ hệ thống
 
 ```sh
 sudo pacman -S --needed \
-  picom dunst libnotify polkit-gnome gnome-keyring \
-  dex feh flameshot xclip xss-lock xorg-xset xprintidle \
-  brightnessctl network-manager-applet blueman \
-  wireplumber pipewire-alsa fcitx5
+  xorg-server xorg-xinit xorg-xrdb xorg-xrandr ly \
+  i3-wm i3status i3lock-color dmenu alacritty \
+  stow keyd psmisc python git neovim xdg-user-dirs \
+  ttf-jetbrains-mono-nerd adwaita-icon-theme adwaita-cursors adwaita-fonts \
+  noto-fonts noto-fonts-emoji
 ```
+
+> Ghi chú vai trò một số gói dễ sót khi cài máy mới:
+> - `psmisc`: cung cấp `killall` (dùng trong `volume.sh`, `caffeine.sh`, `00-variables.conf` để refresh `i3status` ngay lập tức).
+> - `python`: dùng trong `screenshot.sh` để đọc tọa độ cửa sổ đang focus từ `i3-msg -t get_tree`.
+> - `adwaita-icon-theme`, `adwaita-cursors`, `adwaita-fonts`: đồng bộ icon, con trỏ `Adwaita` (`30px`) và font `Adwaita Sans 11` cho GTK3/GTK4/Dunst/X11.
+
+### 2.2. Desktop, Âm thanh (PipeWire), Bộ gõ (`fcitx5`), Idle Power & File Manager
+
+```sh
+sudo pacman -S --needed \
+  picom dunst libnotify polkit-gnome gnome-keyring libsecret \
+  dex feh flameshot xclip xss-lock xorg-xset xprintidle brightnessctl \
+  networkmanager network-manager-applet bluez bluez-utils blueman \
+  pipewire pipewire-audio pipewire-pulse pipewire-alsa wireplumber pavucontrol \
+  fcitx5 fcitx5-unikey fcitx5-gtk fcitx5-qt fcitx5-configtool \
+  thunar gvfs tumbler
+```
+
+> Ghi chú:
+> - `pipewire-pulse`: cung cấp `pactl` / tương thích PulseAudio để `idle-sleep.sh` nhận biết khi đang phát âm thanh và bỏ qua auto-sleep.
+> - `fcitx5-unikey`, `fcitx5-gtk`, `fcitx5-qt`, `fcitx5-configtool`: bộ gõ tiếng Việt và hỗ trợ nhập liệu trên app GTK/Qt/Electron.
 
 ### 2.3. Zsh & Modern CLI Stack
 
@@ -82,10 +96,17 @@ sudo pacman -S --needed \
 
 ```sh
 sudo pacman -S --needed \
-  i3-wm i3status i3lock-color dmenu xorg-xrdb stow keyd ttf-jetbrains-mono-nerd alacritty \
-  picom dunst libnotify polkit-gnome gnome-keyring dex feh flameshot xclip \
-  xss-lock xorg-xset xprintidle brightnessctl network-manager-applet blueman \
-  wireplumber pipewire-alsa fcitx5 \
+  xorg-server xorg-xinit xorg-xrdb xorg-xrandr ly \
+  i3-wm i3status i3lock-color dmenu alacritty \
+  stow keyd psmisc python git neovim xdg-user-dirs \
+  ttf-jetbrains-mono-nerd adwaita-icon-theme adwaita-cursors adwaita-fonts \
+  noto-fonts noto-fonts-emoji \
+  picom dunst libnotify polkit-gnome gnome-keyring libsecret \
+  dex feh flameshot xclip xss-lock xorg-xset xprintidle brightnessctl \
+  networkmanager network-manager-applet bluez bluez-utils blueman \
+  pipewire pipewire-audio pipewire-pulse pipewire-alsa wireplumber pavucontrol \
+  fcitx5 fcitx5-unikey fcitx5-gtk fcitx5-qt fcitx5-configtool \
+  thunar gvfs tumbler \
   zsh starship eza bat zoxide fzf fd ripgrep yazi \
   zsh-autosuggestions zsh-history-substring-search zsh-syntax-highlighting zsh-completions
 ```
@@ -129,17 +150,22 @@ Nếu chỉnh sửa `keyd/etc/keyd/default.conf` về sau, nạp lại ngay bằ
 sudo keyd reload
 ```
 
-### 3.4. Đặt Zsh làm shell mặc định & chuẩn bị thư mục
+### 3.4. Đặt Zsh làm shell mặc định, khởi tạo thư mục & dịch vụ
 
 ```sh
 # Đặt zsh làm shell đăng nhập (cần đăng xuất/đăng nhập lại để có hiệu lực)
 chsh -s /usr/bin/zsh
 
-# Tạo thư mục hình nền cho feh trong 20-autostart.conf
+# Khởi tạo các thư mục người dùng chuẩn (~/Pictures, ~/Downloads, ...) và thư mục hình nền cho feh
+xdg-user-dirs-update
 mkdir -p ~/Pictures/Wallpapers
 
-# (Tùy chọn) Bật NetworkManager & Bluetooth nếu chưa chạy
+# Bật các dịch vụ hệ thống (NetworkManager, Bluetooth, và Display Manager ly nếu cài mới)
 sudo systemctl enable --now NetworkManager bluetooth
+# sudo systemctl enable ly@tty2.service
+
+# Bật socket PipeWire / WirePlumber cho user (thường đã tự bật sẵn khi cài gói)
+systemctl --user enable --now pipewire.socket pipewire-pulse.socket wireplumber.service
 ```
 
 ---
