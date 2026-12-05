@@ -218,6 +218,7 @@ systemctl --user enable --now pipewire.socket pipewire-pulse.socket wireplumber.
 | --- | --- |
 | `$mod + 1..5` | Chuyển sang workspace `1..5` |
 | `$mod + Ctrl + 1..5` | Chuyển sang workspace `6..10` |
+| `$mod + Tab` | Chuyển qua lại giữa 2 workspace gần nhất (`workspace back_and_forth`) |
 | `$mod + Shift + 1..5` | Chuyển cửa sổ sang workspace `1..5` (giữ focus hiện tại) |
 | `$mod + Shift + Ctrl + 1..5` | Chuyển cửa sổ sang workspace `6..10` (giữ focus hiện tại) |
 
